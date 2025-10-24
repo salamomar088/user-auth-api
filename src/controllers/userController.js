@@ -3,14 +3,12 @@ import User from "../models/user.js";
 export const getAllUsers = (req, res) => {
   const users = User.getAllUsers();
   console.log("All users fetched:", users);
-
   const sanitizedUsers = users.map((u) => ({
     id: u.id,
     name: u.name,
     email: u.email,
     profileImage: u.profileImage,
   }));
-
   res.json(sanitizedUsers);
 };
 
