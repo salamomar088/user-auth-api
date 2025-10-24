@@ -1,32 +1,39 @@
-import fs from "fs";
-import path from "path";
-const usersFile = path.join("storage", "users.json");
-
+import { db } from "./db.js";
 export default class User {
-  constructor(name, email, password, profileImage = null) {
-    this.id = Date.now().toString();
-    this.name = name;
-    this.email = email;
-    this.password = password;
-    this.profileImage = profileImage;
+  static async findByEmail(email) {
+    const [rows] = await db.execute("SELECT * FROM users WHERE email = ?", [
+      email,
+    ]);
+    return rows[0];
   }
-  static getAllUsers() {
-    const data = fs.existsSync(usersFile)
-      ? fs.readFileSync(usersFile, "utf8")
-      : "[]";
-    return JSON.parse(data);
+  static async findById(id) {
+    const [rows] = await db.execute("SELECT * FROM users WHERE id = ?", [id]);
+    return rows[0];
   }
-  save() {
-    const users = User.getAllUsers();
-    users.push(this);
-    fs.writeFileSync(usersFile, JSON.stringify(users, null, 2));
+  static async save({ name, email, password, profileImage }) {
+    await db.execute("CALL RegisterUser(?, ?, ?, ?)", [
+      name,
+      email,
+      password,
+      profileImage,
+    ]);
   }
-  static findByEmail(email) {
-    const users = User.getAllUsers();
-    return users.find((user) => user.email === email);
+  static async getAll({
+    name = null,
+    created_after = null,
+    limit = null,
+  } = {}) {
+    const [rows] = await db.execute("CALL GetAllUsers(?, ?, ?)", [
+      name,
+      created_after,
+      limit,
+    ]);
+    return rows[0];
   }
-  static findById(id) {
-    const users = User.getAllUsers();
-    return users.find((user) => user.id === id);
+  static async logAction(userId, action) {
+    await db.execute("INSERT INTO user_log (user_id, action) VALUES (?, ?)", [
+      userId,
+      action,
+    ]);
   }
 }

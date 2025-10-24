@@ -3,11 +3,11 @@ import dotenv from "dotenv";
 import User from "../models/user.js";
 dotenv.config();
 
-export const authMiddleware = (req, res, next) => {
+export const authMiddleware = async (req, res, next) => {
   const authHeader = req.headers.authorization;
   console.log("Authorization header:", authHeader);
 
-  if (!authHeader || !authHeader.startsWith("Bearer")) {
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
     console.log("No token or invalid format");
     return res.status(401).json({
       status: 401,
@@ -21,7 +21,7 @@ export const authMiddleware = (req, res, next) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     console.log("Decoded token:", decoded);
 
-    const user = User.findById(decoded.id);
+    const user = await User.findById(decoded.id);
     if (!user) {
       console.log("User not found for token id:", decoded.id);
       return res.status(401).json({ status: 401, message: "User Not Found" });

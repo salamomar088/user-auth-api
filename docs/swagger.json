@@ -62,11 +62,107 @@
     "/users": {
       "get": {
         "summary": "Get All Users",
-        "security": [{ "bearerAuth": [] }],
+        "description": "Retrieve all registered users. You can leave all fields empty to return all users, or optionally filter by name, creation date, or limit the results. Requires JWT authorization.",
+        "tags": ["Users"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "description": "Optional — Filter users by partial name match.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": ""
+            }
+          },
+          {
+            "name": "created_after",
+            "in": "query",
+            "description": "Optional — Return users created after this date (format: YYYY-MM-DD). Example: 2025-01-01",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2025-01-01"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Optional — Limit the number of results returned (e.g., 5). Leave empty for all users.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "example": ""
+            }
+          }
+        ],
         "responses": {
-          "200": { "description": "List of All Users" },
-          "401": { "description": "Unauthorized" },
-          "500": { "description": "Internal Server Error" }
+          "200": {
+            "description": "Users retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "count": {
+                      "type": "integer",
+                      "example": 3
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer",
+                            "example": 1
+                          },
+                          "name": {
+                            "type": "string",
+                            "example": "Omar"
+                          },
+                          "email": {
+                            "type": "string",
+                            "example": "omar@example.com"
+                          },
+                          "profileImage": {
+                            "type": "string",
+                            "example": "profile123.jpg"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "example": "2025-10-22T15:35:00.000Z"
+                          },
+                          "filterExample": {
+                            "type": "string",
+                            "description": "Example of filtering users created after a specific date.",
+                            "example": "Users created after 2025-01-01"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized — Missing or invalid token."
+          },
+          "500": {
+            "description": "Internal Server Error."
+          }
         }
       }
     },
