@@ -1,4 +1,3 @@
 .env
-node_modules
-/uploads
-/uploads/profile_image
+node_modules/
+uploads/
