@@ -1,6 +1,9 @@
 import express from "express";
-import { registerUser, loginUser } from "../controllers/authController.js";
-import { upload } from "../controllers/authController.js";
+import {
+  registerUser,
+  loginUser,
+  upload,
+} from "../controllers/authController.js";
 const router = express.Router();
 router.post("/register", upload.single("profileImage"), registerUser);
 router.post("/login", loginUser);
