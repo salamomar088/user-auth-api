@@ -23,7 +23,7 @@ export default class User {
     created_after = null,
     limit = null,
   } = {}) {
-    const [rows] = await db.execute("CALL GetAllUsers(?, ?, ?)", [
+    const [rows] = await db.execute("CALL getAllUsers(?,?,?)", [
       name,
       created_after,
       limit,

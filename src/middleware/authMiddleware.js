@@ -5,10 +5,10 @@ dotenv.config();
 
 export const authMiddleware = async (req, res, next) => {
   const authHeader = req.headers.authorization;
-  console.log("Authorization header:", authHeader);
+  req.logger.debug("Authorization header received");
 
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    console.log("No token or invalid format");
+    req.logger.warn("Missing or invalid Authorization header");
     return res.status(401).json({
       status: 401,
       message: "Unauthorized",
@@ -16,21 +16,22 @@ export const authMiddleware = async (req, res, next) => {
   }
 
   const token = authHeader.split(" ")[1];
-
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    console.log("Decoded token:", decoded);
-
+    req.logger.debug("JWT decoded successfully");
     const user = await User.findById(decoded.id);
     if (!user) {
-      console.log("User not found for token id:", decoded.id);
+      req.logger.warn(`User not found for token id: ${decoded.id}`);
       return res.status(401).json({ status: 401, message: "User Not Found" });
     }
-
     req.user = user;
     next();
   } catch (error) {
-    console.log("Token verification failed:", error.message);
+    if (error?.name === "TokenExpiredError") {
+      req.logger.warn("Token expired");
+      return res.status(401).json({ status: 401, message: "Token expired" });
+    }
+    req.logger.warn(`Token verification failed: ${error.message}`);
     return res.status(401).json({ status: 401, message: "Invalid Token" });
   }
 };
