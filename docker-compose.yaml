@@ -1,3 +1,5 @@
+version: "3.9"
+
 services:
   db:
     image: mysql:8.0
@@ -21,12 +23,23 @@ services:
     restart: always
     depends_on:
       - db
+      - redis
     env_file:
       - .env
     ports:
       - "${PORT}:5000"
     networks:
       - user_auth_network
+
+  redis:
+    image: redis:alpine
+    container_name: user-auth-redis
+    restart: always
+    ports:
+      - "6379:6379"
+    networks:
+      - user_auth_network
+
 volumes:
   db_data:
 

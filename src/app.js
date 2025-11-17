@@ -9,6 +9,7 @@ import { logger } from "./services/loggerService.js";
 import adminRoutes from "./routes/adminRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
+import visitRoutes from "./routes/visitRoutes.js";
 import { logMiddleware } from "./middleware/logMiddleware.js";
 import { errorMiddleware } from "./middleware/errorMiddleware.js";
 
@@ -42,6 +43,7 @@ app.use(logMiddleware);
 app.use("/api/v1/admin", adminRoutes);
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/users", userRoutes);
+app.use("/api/v1/visit", visitRoutes);
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 

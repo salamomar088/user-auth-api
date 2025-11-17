@@ -89,6 +89,33 @@
         }
       }
     },
+    "/visit": {
+      "get": {
+        "tags": ["Visits"],
+        "summary": "Track visits per IP using Redis",
+        "description": "Returns how many times the requester (IP address) visited this endpoint in the last 24 hours.",
+        "responses": {
+          "200": {
+            "description": "Visit counter returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ip": { "type": "string", "example": "127.0.0.1" },
+                    "visits": { "type": "integer", "example": 3 },
+                    "expires_in_seconds": {
+                      "type": "integer",
+                      "example": 86300
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/users": {
       "get": {
         "tags": ["Users"],
