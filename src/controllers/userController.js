@@ -2,7 +2,7 @@ import User from "../models/user.js";
 
 const getFullBaseUrl = () => {
   const base = process.env.BASE_URL?.replace(/\/$/, "") || "http://localhost";
-  const port = process.env.PORT || 5000;
+  const port = process.env.PORT || 8000;
   return `${base}:${port}`;
 };
 

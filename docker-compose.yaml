@@ -27,7 +27,7 @@ services:
     env_file:
       - .env
     ports:
-      - "${PORT}:5000"
+      - "${PORT}:8000"
     networks:
       - user_auth_network
 

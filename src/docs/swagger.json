@@ -15,7 +15,7 @@
           "description": "Base API URL without port"
         },
         "port": {
-          "default": "5000",
+          "default": "8000",
           "description": "Port where the API is running"
         }
       }
