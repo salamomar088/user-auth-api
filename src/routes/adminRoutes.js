@@ -10,7 +10,7 @@ router.post("/shutdown", authMiddleware, (req, res) => {
 
   setTimeout(() => {
     logger.info("Server shutting down now.");
-    process.exit(0); // this now works because node is PID 1
+    process.exit(0);
   }, 1500);
 });
 

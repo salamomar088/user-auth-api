@@ -5,7 +5,23 @@
     "version": "1.0.0",
     "description": "Secure API for User Registration, Login, Profile Management and Admin Server Control"
   },
-  "servers": [{ "url": "http://localhost:5000/api/v1" }],
+
+  "servers": [
+    {
+      "url": "{baseUrl}:{port}/api/v1",
+      "variables": {
+        "baseUrl": {
+          "default": "http://localhost",
+          "description": "Base API URL without port"
+        },
+        "port": {
+          "default": "5000",
+          "description": "Port where the API is running"
+        }
+      }
+    }
+  ],
+
   "paths": {
     "/auth/register": {
       "post": {
@@ -35,6 +51,7 @@
         }
       }
     },
+
     "/auth/login": {
       "post": {
         "tags": ["Auth"],
@@ -61,6 +78,7 @@
         }
       }
     },
+
     "/admin/shutdown": {
       "post": {
         "tags": ["Admin"],
@@ -89,6 +107,7 @@
         }
       }
     },
+
     "/visit": {
       "get": {
         "tags": ["Visits"],
@@ -116,6 +135,7 @@
         }
       }
     },
+
     "/users": {
       "get": {
         "tags": ["Users"],
@@ -149,6 +169,7 @@
         }
       }
     },
+
     "/users/profile": {
       "get": {
         "tags": ["Users"],
@@ -159,8 +180,31 @@
           "401": { "description": "Unauthorized" }
         }
       }
+    },
+
+    "/user-image/{id}": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "Fetch full profile image for a specific user",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns raw JPEG image"
+          },
+          "404": { "description": "Image not found" },
+          "500": { "description": "Internal server error" }
+        }
+      }
     }
   },
+
   "components": {
     "securitySchemes": {
       "bearerAuth": {
