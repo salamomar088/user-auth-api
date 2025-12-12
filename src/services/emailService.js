@@ -16,7 +16,7 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-export const sendWelcome = async (email, name) => {
+export const sendWelcome = async (email, name = "there") => {
   if (!email) {
     logger.warn("sendWelcome called without email");
     return;
@@ -27,8 +27,11 @@ export const sendWelcome = async (email, name) => {
   const mailOptions = {
     from: process.env.EMAIL_USER,
     to: email,
-    subject: "Welcome to User API",
-    text: `Hello ${name} Welcome To Our API`,
+    subject: "Welcome to AccessHub",
+    text: `Hello ${name},
+    Welcome to AccessHub! We're excited to have you on board.
+    Best regards,
+    The AccessHub Team`,
   };
 
   try {
