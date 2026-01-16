@@ -48,6 +48,7 @@ export const getProfile = async (req, res) => {
       id,
       name,
       email,
+      hasProfileImage: !!profile_image,
       profileImage: profile_image
         ? `${fullBaseUrl}/api/v1/user-image/${id}`
         : null,
