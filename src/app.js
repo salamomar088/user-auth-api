@@ -14,6 +14,7 @@ import userRoutes from "./routes/userRoutes.js";
 import visitRoutes from "./routes/visitRoutes.js";
 import dashboardRoutes from "./routes/dashboardRoutes.js";
 
+import { trackDailyVisits } from "./middleware/trackDailyVisits.js";
 import { logMiddleware } from "./middleware/logMiddleware.js";
 import { errorMiddleware } from "./middleware/errorMiddleware.js";
 
@@ -44,6 +45,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
 app.use(logMiddleware);
+app.use(trackDailyVisits);
 
 app.use("/api/v1/admin", adminRoutes);
 app.use("/api/v1/auth", authRoutes);

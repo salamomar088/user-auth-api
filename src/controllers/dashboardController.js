@@ -56,6 +56,14 @@ export const getRegistrationsLast7Days = async (req, res) => {
 };
 export const getVisitsLast7Days = async (req, res) => {
   try {
+    const today = new Date().toISOString().slice(0, 10);
+    const todayKey = `visits:day:${today}`;
+
+    const todayTotal = await redisClient.incr(todayKey);
+    if (todayTotal === 1) {
+      await redisClient.expire(todayKey, 86400 * 8);
+    }
+
     const categories = [];
     const keys = [];
 
@@ -94,29 +102,38 @@ export const getVisitsLast7Days = async (req, res) => {
     return res.status(500).json({ status: 500, message: err.message });
   }
 };
-export const getGrowthWeekVsMonth = async (req, res) => {
+export const getUsersThisWeek = async (req, res) => {
   try {
     const [weekRows] = await db.execute(
       "SELECT COUNT(*) AS usersThisWeek FROM users WHERE created_at >= (NOW() - INTERVAL 7 DAY)"
     );
 
+    const usersThisWeek = Number(weekRows[0]?.usersThisWeek ?? 0);
+
+    return res.status(200).json({
+      status: 200,
+      usersThisWeek,
+    });
+  } catch (err) {
+    req.logger?.error(`getUsersThisWeek error: ${err.message}`);
+    return res.status(500).json({ status: 500, message: err.message });
+  }
+};
+
+export const getUsersThisMonth = async (req, res) => {
+  try {
     const [monthRows] = await db.execute(
       "SELECT COUNT(*) AS usersThisMonth FROM users WHERE created_at >= (NOW() - INTERVAL 1 MONTH)"
     );
 
-    const usersThisWeek = Number(weekRows[0]?.usersThisWeek ?? 0);
     const usersThisMonth = Number(monthRows[0]?.usersThisMonth ?? 0);
 
     return res.status(200).json({
       status: 200,
-      categories: ["Users"],
-      series: [
-        { name: "This Week", type: "column", data: [usersThisWeek] },
-        { name: "This Month", type: "line", data: [usersThisMonth] },
-      ],
+      usersThisMonth,
     });
   } catch (err) {
-    req.logger?.error(`getGrowthWeekVsMonth error: ${err.message}`);
+    req.logger?.error(`getUsersThisMonth error: ${err.message}`);
     return res.status(500).json({ status: 500, message: err.message });
   }
 };
