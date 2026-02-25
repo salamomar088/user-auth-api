@@ -1,10 +1,17 @@
 import bcrypt from "bcrypt";
 import fs from "fs";
-import path from "path";
+
 import multer from "multer";
+import jwt from "jsonwebtoken";
+import dotenv from "dotenv";
 import User from "../models/user.js";
-import { generateToken } from "../services/tokenService.js";
+import {
+  generateAccessToken,
+  generateRefreshToken,
+} from "../services/tokenService.js";
 import { sendWelcome } from "../services/emailService.js";
+
+dotenv.config();
 
 const storage = multer.memoryStorage();
 export const upload = multer({ storage });
@@ -105,12 +112,65 @@ export const loginUser = async (req, res) => {
         .json({ status: 400, message: "Invalid credentials" });
     }
 
-    const token = generateToken(user.id);
+    const accessToken = generateAccessToken(user.id);
+    const refreshToken = generateRefreshToken(user.id);
+
+    res.cookie("refreshToken", refreshToken, {
+      httpOnly: true,
+      secure: false,
+      sameSite: "lax",
+      maxAge: 24 * 60 * 60 * 1000,
+      path: "/api/v1/auth/refresh",
+    });
+
     req.logger.info(`Login successful: ${email}`);
 
-    res.status(200).json({ status: 200, message: "Login successful", token });
+    return res.status(200).json({
+      status: 200,
+      message: "Login successful",
+      token: accessToken,
+    });
   } catch (error) {
     req.logger.error(`Login error: ${error.message}`);
     res.status(500).json({ status: 500, message: error.message });
   }
+};
+
+export const refreshAccessToken = async (req, res) => {
+  try {
+    const rt = req.cookies?.refreshToken;
+
+    if (!rt) {
+      return res.status(401).json({ status: 401, message: "No refresh token" });
+    }
+
+    const decoded = jwt.verify(rt, process.env.JWT_REFRESH_SECRET);
+
+    const user = await User.findById(decoded.id);
+    if (!user) {
+      return res.status(401).json({ status: 401, message: "User Not Found" });
+    }
+
+    const newAccessToken = generateAccessToken(user.id);
+    const newRefreshToken = generateRefreshToken(user.id);
+
+    res.cookie("refreshToken", newRefreshToken, {
+      httpOnly: true,
+      secure: false,
+      sameSite: "lax",
+      maxAge: 24 * 60 * 60 * 1000,
+      path: "/api/v1/auth/refresh",
+    });
+
+    return res.status(200).json({ status: 200, token: newAccessToken });
+  } catch (error) {
+    return res
+      .status(401)
+      .json({ status: 401, message: "Invalid refresh token" });
+  }
+};
+
+export const logoutUser = async (req, res) => {
+  res.clearCookie("refreshToken", { path: "/api/v1/auth/refresh" });
+  return res.status(200).json({ status: 200, message: "Logged out" });
 };

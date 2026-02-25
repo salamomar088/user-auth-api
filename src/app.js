@@ -4,6 +4,7 @@ import cors from "cors";
 import path from "path";
 import { fileURLToPath } from "url";
 import swaggerUi from "swagger-ui-express";
+import cookieParser from "cookie-parser";
 
 import { logger } from "./services/loggerService.js";
 import adminRoutes from "./routes/adminRoutes.js";
@@ -29,10 +30,10 @@ app.use((req, res, next) => {
   req.logger = logger;
   next();
 });
-
 app.use(
   cors({
-    origin: "*",
+    origin: "http://localhost:4200",
+    credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
   })
@@ -40,6 +41,7 @@ app.use(
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 
 app.use(logMiddleware);
 
