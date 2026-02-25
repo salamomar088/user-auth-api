@@ -11,6 +11,8 @@ import authRoutes from "./routes/authRoutes.js";
 import profileImageRoutes from "./routes/profileImageRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 import visitRoutes from "./routes/visitRoutes.js";
+import dashboardRoutes from "./routes/dashboardRoutes.js";
+
 import { logMiddleware } from "./middleware/logMiddleware.js";
 import { errorMiddleware } from "./middleware/errorMiddleware.js";
 
@@ -46,6 +48,7 @@ app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/visit", visitRoutes);
 app.use("/api/v1/user-image", profileImageRoutes);
+app.use("/api/v1/dashboard", dashboardRoutes);
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
